@@ -4,12 +4,17 @@ Uso:
     python -m app.seed            # crea tablas faltantes y carga datos si la BD está vacía
     python -m app.seed --reset    # BORRA todas las tablas y las vuelve a crear (solo desarrollo)
     python -m app.seed --ddl      # imprime el script DDL para SQL Server
+    python -m app.seed --crear-bd # crea la base de datos si no existe (espera a SQL Server)
 """
 import sys
+import time
 
+from sqlalchemy import create_engine, text
 from sqlalchemy.dialects import mssql
+from sqlalchemy.engine import make_url
 from sqlalchemy.schema import CreateIndex, CreateTable
 
+from ..config import settings
 from ..database import SessionLocal, engine
 from ..models import Base
 from .cargar import cargar
@@ -26,10 +31,30 @@ def ddl() -> str:
     return "\n".join(partes)
 
 
+def crear_base_datos(intentos: int = 30):
+    """Crea la base de datos si no existe (espera a que SQL Server acepte conexiones)."""
+    url = make_url(settings.DATABASE_URL)
+    maestro = create_engine(url.set(database="master"), isolation_level="AUTOCOMMIT")
+    for i in range(intentos):
+        try:
+            with maestro.connect() as c:
+                c.execute(text(f"IF DB_ID('{url.database}') IS NULL CREATE DATABASE [{url.database}]"))
+            print(f"Base de datos {url.database} lista")
+            return
+        except Exception as e:  # noqa: BLE001
+            print(f"Esperando a SQL Server ({i + 1}/{intentos}): {str(e)[:80]}")
+            time.sleep(3)
+        finally:
+            maestro.dispose()
+    raise SystemExit("No fue posible conectar a SQL Server")
+
+
 def main():
     if "--ddl" in sys.argv:
         print(ddl())
         return
+    if "--crear-bd" in sys.argv:
+        crear_base_datos()
     if "--reset" in sys.argv:
         Base.metadata.drop_all(engine)
         print("Tablas eliminadas")

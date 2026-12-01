@@ -20,6 +20,7 @@ class UsuarioSesion:
     perfil_id: int | None
     perfil_clave: str | None
     perfil_nombre: str | None
+    cambiar_contrasena: bool = False
     permisos: dict[str, set[str]] = field(default_factory=dict)
 
     @property
@@ -67,6 +68,7 @@ def cargar_sesion(db: Session, usuario: SEGUsuario) -> UsuarioSesion:
         perfil_id=fila.intSEGPerfilKey if fila else None,
         perfil_clave=fila.vchClave if fila else None,
         perfil_nombre=fila.vchNombre if fila else None,
+        cambiar_contrasena=bool(usuario.bitCambiarContrasena),
         permisos=cargar_permisos(db, fila.intSEGPerfilKey if fila else None),
     )
 

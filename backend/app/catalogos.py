@@ -62,6 +62,24 @@ ETIQUETAS = {
     "intPTOCentroCostoLink": "Centro de costos",
     "intINVFamiliaMaterialLink": "Familia",
     "intCOMNivelAutorizacionLink": "Nivel de autorización",
+    "intGENCondicionPagoLink": "Condición de pago",
+    "intGENFormaPagoLink": "Forma de pago",
+    "intCOMMastProveedorLink": "Proveedor",
+    "intCOMTipoCompraLink": "Tipo de compra",
+    "intCOMPrioridadLink": "Prioridad",
+    "intCOMDetRequisicionCotizacionLink": "Cotización seleccionada",
+    "intGENTipoProveedorLink": "Tipo de proveedor",
+    "intGENBancoLink": "Banco",
+    "intINVAlmacenLink": "Almacén",
+    "intINVMaterialLink": "Material",
+    "intCOMServicioLink": "Servicio",
+    "decCantidad": "Cantidad",
+    "decPrecioUnitario": "Precio unitario",
+    "decPrecioEstimado": "Precio estimado",
+    "decImporte": "Importe",
+    "vchRazonSocial": "Razón social",
+    "vchRFC": "RFC",
+    "vchUsuario": "Usuario",
 }
 
 AUDITORIA = {"bitActivo", "intSEGUsuarioCreaLink", "dtmFechaCrea", "intSEGUsuarioModificaLink", "dtmFechaModifica"}
@@ -200,7 +218,7 @@ registrar(
     Catalogo("INV_ALMACEN", m.INVAlmacen, "Almacenes", cn, ("vchClave",)),
     Catalogo("INV_TIPO_MOVIMIENTO", m.INVTipoMovimiento, "Tipos de movimiento", n, sistema=True),
     # ---------------------------------------------------------------- COM
-    Catalogo("COM_TIPO_COMPRA", m.COMTipoCompra, "Tipos de compra", n, sistema=True),
+    Catalogo("COM_TIPO_COMPRA", m.COMTipoCompra, "Tipos de compra", cn, ("vchClave",), sistema=True),
     Catalogo("COM_PRIORIDAD", m.COMPrioridad, "Prioridades", n, ("intOrden",)),
     Catalogo("COM_SERVICIO", m.COMServicio, "Servicios", cn, ("vchClave",)),
     Catalogo(

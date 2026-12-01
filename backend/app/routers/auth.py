@@ -47,6 +47,7 @@ def datos_sesion(db: Session, u: UsuarioSesion) -> dict:
         "perfil": u.perfil_nombre,
         "perfilClave": u.perfil_clave,
         "esAdmin": u.es_admin,
+        "cambiarContrasena": u.cambiar_contrasena,
         "permisos": {k: sorted(v) for k, v in u.permisos.items()},
         "menu": menu(db, u),
     }

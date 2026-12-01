@@ -88,6 +88,29 @@ def listar(estatus: str | None = None, desde: date | None = None, hasta: date | 
     return [_encabezado(r, e) for r in db.scalars(q.limit(1000))]
 
 
+@router.get("/asignaciones")
+def asignaciones(db: Session = Depends(get_db), u: UsuarioSesion = Depends(requiere(V))):
+    """Centros de costos, cuentas, materiales y servicios que el usuario puede usar en sus requisiciones."""
+    cc_q = select(m.PTOCentroCosto).where(m.PTOCentroCosto.bitActivo == True).order_by(m.PTOCentroCosto.vchClave)  # noqa: E712
+    cta_q = select(m.PTOCuentaContable).where(m.PTOCuentaContable.bitActivo == True, m.PTOCuentaContable.bitAfectable == True)  # noqa: E712
+    if not u.es_admin:
+        cc_q = cc_q.where(m.PTOCentroCosto.intPTOCentroCostoKey.in_(select(m.PTOUsuarioCentroCosto.intPTOCentroCostoLink).where(
+            m.PTOUsuarioCentroCosto.intSEGUsuarioLink == u.id, m.PTOUsuarioCentroCosto.bitActivo == True)))  # noqa: E712
+        cta_q = cta_q.where(m.PTOCuentaContable.intPTOCuentaContableKey.in_(select(m.PTOUsuarioCuentaContable.intPTOCuentaContableLink).where(
+            m.PTOUsuarioCuentaContable.intSEGUsuarioLink == u.id, m.PTOUsuarioCuentaContable.bitActivo == True)))  # noqa: E712
+    um = nombres(db, m.GENUnidadMedida, lambda o: o.vchClave)
+    return {
+        "centros": [{"value": c.intPTOCentroCostoKey, "label": f"{c.vchClave} - {c.vchNombre}"} for c in db.scalars(cc_q)],
+        "cuentas": [{"value": c.intPTOCuentaContableKey, "label": f"{c.vchCuenta} - {c.vchNombre}"} for c in db.scalars(cta_q.order_by(m.PTOCuentaContable.vchCuenta))],
+        "materiales": [{"value": x.intINVMaterialKey, "label": f"{x.vchClave} - {x.vchNombre}", "cuenta": x.intPTOCuentaContableLink,
+                        "unidad": um.get(x.intGENUnidadMedidaLink)}
+                       for x in db.scalars(select(m.INVMaterial).where(m.INVMaterial.bitActivo == True).order_by(m.INVMaterial.vchClave))],  # noqa: E712
+        "servicios": [{"value": x.intCOMServicioKey, "label": f"{x.vchClave} - {x.vchNombre}", "cuenta": x.intPTOCuentaContableLink,
+                       "unidad": um.get(x.intGENUnidadMedidaLink)}
+                      for x in db.scalars(select(m.COMServicio).where(m.COMServicio.bitActivo == True).order_by(m.COMServicio.vchClave))],  # noqa: E712
+    }
+
+
 @router.get("/partidas-pendientes")
 def partidas_pendientes(tipo: int | None = None, db: Session = Depends(get_db), _u=Depends(requiere("COM_ORDEN_COMPRA"))):
     """Partidas de requisiciones autorizadas con cantidad pendiente de ordenar (para generar OC)."""

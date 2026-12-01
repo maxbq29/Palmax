@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-palma-50: #f0fdf4;
+  --color-palma-100: #dcfce7;
+  --color-palma-500: #22a05a;
+  --color-palma-600: #16803f;
+  --color-palma-700: #166534;
+  --color-palma-800: #14532d;
+  --color-palma-900: #0f3d22;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-stone-100 text-stone-800 antialiased; }
+
+@layer components {
+.input {
+  @apply w-full rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-sm shadow-sm outline-none
+    focus:border-palma-500 focus:ring-2 focus:ring-palma-500/20 disabled:bg-stone-100 disabled:text-stone-500;
+}
+.tabla th { @apply bg-stone-50 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-stone-500 whitespace-nowrap; }
+.tabla td { @apply border-t border-stone-100 px-3 py-2 align-middle; }
+.num { @apply text-right tabular-nums whitespace-nowrap; }
+.tabla td b { @apply whitespace-nowrap; }
+.nw { @apply whitespace-nowrap; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .print-area { box-shadow: none !important; border: none !important; }
+}

@@ -1,0 +1,33 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:-Palmax#2026Dev}
+      MSSQL_COLLATION: Modern_Spanish_CI_AS
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: mssql+pymssql://sa:${SA_PASSWORD:-Palmax#2026Dev}@sqlserver:1433/Palmax
+      JWT_SECRET: ${JWT_SECRET:-cambiar-esta-clave-en-produccion}
+      CORS_ORIGINS: http://localhost:8080
+      BANXICO_TOKEN: ${BANXICO_TOKEN:-}
+    depends_on:
+      - sqlserver
+    ports:
+      - "8000:8000"
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  sqldata:

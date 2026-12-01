@@ -12,7 +12,7 @@ from ..deps import UsuarioSesion, requiere
 from ..errors import ErrorNegocio, no_encontrado
 from ..services import compras as svc
 from ..services import presupuesto
-from ..services.comun import bitacora, estatus_clave, estatus_id, estatus_mapa, historial, nombres, redondear, siguiente_folio, tipo_cambio
+from ..services.comun import bitacora, estatus_clave, estatus_id, estatus_mapa, historial, nombres, parametro, redondear, siguiente_folio, tipo_cambio
 
 router = APIRouter(prefix="/api/ordenes-compra", tags=["Órdenes de compra"])
 V = "COM_ORDEN_COMPRA"
@@ -89,6 +89,19 @@ def listar(estatus: str | None = None, tipo: int | None = None, proveedor: int |
     return [_encabezado(o, e) for o in db.scalars(q.limit(1000))]
 
 
+@router.get("/cotizaciones")
+def cotizaciones(requisiciones: str, db: Session = Depends(get_db), _u=Depends(requiere(V))):
+    """Cotizaciones de las requisiciones indicadas (ids separados por coma) para seleccionar en la OC."""
+    ids = [int(x) for x in requisiciones.split(",") if x.strip().isdigit()]
+    provs = nombres(db, m.COMMastProveedor, lambda o: o.vchRazonSocial)
+    mon = nombres(db, m.GENMoneda, lambda o: o.vchClave)
+    folios = nombres(db, m.COMMastRequisicion, lambda o: o.vchFolio)
+    C = m.COMDetRequisicionCotizacion
+    return [{**c.to_dict(), "proveedor": provs.get(c.intCOMMastProveedorLink), "moneda": mon.get(c.intGENMonedaLink),
+             "requisicion": folios.get(c.intCOMMastRequisicionLink), "tieneArchivo": bool(c.vchArchivoNombre)}
+            for c in db.scalars(select(C).where(C.intCOMMastRequisicionLink.in_(ids or [0]), C.bitActivo == True))]  # noqa: E712
+
+
 def acciones(db: Session, o: m.COMMastOrdenCompra, u: UsuarioSesion) -> list[str]:
     est = estatus_clave(db, o.intGENEstatusLink)
     salida = []
@@ -136,6 +149,7 @@ def obtener(id: int, db: Session = Depends(get_db), u: UsuarioSesion = Depends(r
             **p.to_dict(), "unidad": um.get(p.intGENUnidadMedidaLink), "cuenta": ctas.get(p.intPTOCuentaContableLink),
             "centro": ccs.get(p.intPTOCentroCostoLink), "codigo": mats.get(p.intINVMaterialLink) or servs.get(p.intCOMServicioLink),
             "requisicion": folios_req.get(rd.intCOMMastRequisicionLink) if rd else None,
+            "intCOMMastRequisicionKey": rd.intCOMMastRequisicionLink if rd else None,
             "decCantidadPendiente": Decimal(p.decCantidad) - Decimal(p.decCantidadRecibida),
             "decPorcentajeRecibido": redondear(Decimal(p.decCantidadRecibida) / Decimal(p.decCantidad) * 100) if p.decCantidad else 0,
         })
@@ -165,6 +179,7 @@ def obtener(id: int, db: Session = Depends(get_db), u: UsuarioSesion = Depends(r
     d["entradas"] = [{"intCOMMastEntradaKey": e.intCOMMastEntradaKey, "vchFolio": e.vchFolio, "dteFecha": e.dteFecha,
                       "decSubtotal": e.decSubtotal, "estatus": estatus_mapa(db, "ENT").get(e.intGENEstatusLink)}
                      for e in db.scalars(select(m.COMMastEntrada).where(m.COMMastEntrada.intCOMMastOrdenCompraLink == id))]
+    d["empresa"] = {k: parametro(db, f"EMPRESA_{k.upper()}") for k in ("nombre", "rfc", "direccion")}
     d["historial"] = historial(db, "OC", id)
     d["acciones"] = acciones(db, o, u)
     return d
