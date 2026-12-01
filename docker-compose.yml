@@ -6,7 +6,8 @@ services:
       MSSQL_SA_PASSWORD: ${SA_PASSWORD:-Palmax#2026Dev}
       MSSQL_COLLATION: Modern_Spanish_CI_AS
     ports:
-      - "1433:1433"
+      # Puerto en tu equipo para conectarte con SSMS / Azure Data Studio (14333 para no chocar con un SQL Server local)
+      - "${SQL_PORT:-14333}:1433"
     volumes:
       - sqldata:/var/opt/mssql
 

@@ -20,7 +20,7 @@ docker compose up --build
 
 * Frontend: http://localhost:8080
 * API y documentación Swagger: http://localhost:8000/docs
-* SQL Server: `localhost,1433` (usuario `sa`, contraseña `Palmax#2026Dev` o la variable `SA_PASSWORD`)
+* SQL Server: `localhost,14333` (usuario `sa`, contraseña `Palmax#2026Dev` o la variable `SA_PASSWORD`)
 
 Al iniciar, el contenedor `api` crea la base de datos `Palmax`, las tablas, los datos iniciales y
 **documentos de compras de demostración** (solo si la base está vacía). Para empezar desde cero y
