@@ -22,8 +22,26 @@ docker compose up --build
 * API y documentación Swagger: http://localhost:8000/docs
 * SQL Server: `localhost,1433` (usuario `sa`, contraseña `Palmax#2026Dev` o la variable `SA_PASSWORD`)
 
-Al iniciar, el contenedor `api` crea la base de datos `Palmax`, las tablas y los datos iniciales
-(solo si la base está vacía).
+Al iniciar, el contenedor `api` crea la base de datos `Palmax`, las tablas, los datos iniciales y
+**documentos de compras de demostración** (solo si la base está vacía). Para empezar desde cero y
+volver a cargarlos:
+
+```bash
+docker compose down -v
+```
+
+```bash
+docker compose up --build
+```
+
+### Datos de demostración
+
+`python -m app.seed --demo` genera, a través de la API real, documentos de noviembre 2026 en todos
+los estatus: 18 requisiciones (pendientes, autorizadas, parciales, completas, rechazadas y
+canceladas) con sus cotizaciones en PDF, 12 órdenes de compra (incluidas una en USD, una rechazada,
+una cancelada y varias esperando autorización) y entradas de almacén y de servicio, una de ellas
+cancelada. Con eso también quedan llenos existencias, kardex, el disponible presupuestal y las
+bandejas de autorización de `lhernandez`, `amartinez`, `mlopez` y `rgarcia`.
 
 ### Usuarios de demostración
 
@@ -48,7 +66,7 @@ Requisitos: Python 3.11 o superior, Node 20 o superior y un SQL Server accesible
 cd backend
 pip install -r requirements.txt
 cp .env.example .env            # ajuste DATABASE_URL
-python -m app.seed --crear-bd   # crea la BD, las tablas y los datos iniciales
+python -m app.seed --crear-bd --demo   # crea la BD, las tablas, los datos iniciales y la demostración
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -61,7 +79,7 @@ npm run dev                     # http://localhost:5173 (con proxy de /api a :80
 Otros comandos del backend:
 
 ```bash
-python -m app.seed --reset   # BORRA y recrea todas las tablas con datos iniciales (solo desarrollo)
+python -m app.seed --reset --demo   # BORRA y recrea todas las tablas con datos iniciales y demostración (solo desarrollo)
 ```
 
 ```bash

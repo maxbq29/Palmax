@@ -5,6 +5,7 @@ Uso:
     python -m app.seed --reset    # BORRA todas las tablas y las vuelve a crear (solo desarrollo)
     python -m app.seed --ddl      # imprime el script DDL para SQL Server
     python -m app.seed --crear-bd # crea la base de datos si no existe (espera a SQL Server)
+    python -m app.seed --demo     # además carga documentos de compras de demostración (si no hay requisiciones)
 """
 import sys
 import time
@@ -18,6 +19,7 @@ from ..config import settings
 from ..database import SessionLocal, engine
 from ..models import Base
 from .cargar import cargar
+from .demo import cargar_demo
 
 
 def ddl() -> str:
@@ -65,6 +67,9 @@ def main():
             print("Datos iniciales cargados")
         else:
             print("La base de datos ya tenía datos; no se cargó nada")
+    if "--demo" in sys.argv:
+        with SessionLocal() as db:
+            print("Documentos de demostración cargados" if cargar_demo(db) else "Ya existen documentos de compras; no se cargó la demostración")
 
 
 if __name__ == "__main__":
