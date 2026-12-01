@@ -33,7 +33,7 @@ def ddl() -> str:
     return "\n".join(partes)
 
 
-def crear_base_datos(intentos: int = 30):
+def crear_base_datos(intentos: int = 100):
     """Crea la base de datos si no existe (espera a que SQL Server acepte conexiones)."""
     url = make_url(settings.DATABASE_URL)
     maestro = create_engine(url.set(database="master"), isolation_level="AUTOCOMMIT")

@@ -10,6 +10,13 @@ services:
       - "${SQL_PORT:-14333}:1433"
     volumes:
       - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q \"SELECT 1\" > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
 
   api:
     build: ./backend
@@ -19,9 +26,11 @@ services:
       CORS_ORIGINS: http://localhost:8080
       BANXICO_TOKEN: ${BANXICO_TOKEN:-}
     depends_on:
-      - sqlserver
+      sqlserver:
+        condition: service_healthy
     ports:
       - "8000:8000"
+    restart: unless-stopped
 
   web:
     build: ./frontend
@@ -29,6 +38,7 @@ services:
       - api
     ports:
       - "8080:80"
+    restart: unless-stopped
 
 volumes:
   sqldata:
