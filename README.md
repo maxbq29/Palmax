@@ -37,7 +37,7 @@ docker compose up --build
 ### Datos de demostración
 
 `python -m app.seed --demo` genera, a través de la API real, documentos de noviembre 2026 en todos
-los estatus: 18 requisiciones (pendientes, autorizadas, parciales, completas, rechazadas y
+los estatus: 17 requisiciones (pendientes, autorizadas, parciales, completas, rechazadas y
 canceladas) con sus cotizaciones en PDF, 12 órdenes de compra (incluidas una en USD, una rechazada,
 una cancelada y varias esperando autorización) y entradas de almacén y de servicio, una de ellas
 cancelada. Con eso también quedan llenos existencias, kardex, el disponible presupuestal y las
